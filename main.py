@@ -24,10 +24,12 @@ import makefun_bars
 
 # --- schedule (minutes of the UTC day, from each batch's bar time) ---
 ENTRY_START = 480        # 08:00 UTC: first entries (pre-market)
+MID_FROM = 660           # 11:00 UTC: step up as pre-market liquidity builds
 FULL_FROM = 870          # 14:30 UTC: US open, full size from here
 EXIT_AT = 1260           # 21:00 UTC: US close, trim to the residual
-TRANCHE1_FRAC = 0.6      # size fraction before the US open
-AH_KEEP = 0.25           # fraction of a full position kept after the close
+TRANCHE1_FRAC = 0.5      # size fraction in the early pre-market
+TRANCHE2_FRAC = 0.8      # size fraction in the late pre-market
+AH_KEEP = 0.35           # fraction of a full position kept after the close
 
 # --- portfolio ---
 MAX_TOTAL = 0.96         # target gross exposure across the basket
@@ -154,7 +156,7 @@ def on_batch(state, batch):
     eq = state.equity
     if eq <= 0:
         return []
-    size = TRANCHE1_FRAC if mu < FULL_FROM else 1.0
+    size = TRANCHE1_FRAC if mu < MID_FROM else (TRANCHE2_FRAC if mu < FULL_FROM else 1.0)
     moms = {s: momentum_bps(s) for s in SYMBOLS}
     on = []
     for s in SYMBOLS:
